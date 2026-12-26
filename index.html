@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetworkPulse · Demo</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://mohmdalbahri.pythonanywhere.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>*{box-sizing:border-box}body{margin:0;background:#0a1120;color:#f0f6ff;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#101b2e;border-bottom:1px solid #26364c}main,nav{width:min(1180px,93%);margin:auto}nav,.bar,strong{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{padding:18px 0}strong{font-size:23px;gap:8px;color:#52ceff;margin-right:auto}.bar{justify-content:space-between}main{padding:28px 0}h1,h2{margin:0;font-size:clamp(21px,3vw,29px);letter-spacing:-.6px}h2{font-size:19px}button,input,select,dialog{font:inherit;color:inherit;background:#172740;border:1px solid #354965;border-radius:9px;padding:9px 13px}button,a,select{cursor:pointer}button:hover,a:hover{filter:brightness(1.25)}.primary{background:#4ecaff;color:#04192b;font-weight:650}a{color:#65cfff;text-decoration:none}section,article{background:#121e32;border:1px solid #263750;border-radius:16px;padding:22px}section,#cards{margin-top:20px}#cards,#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}#metrics{grid-template-columns:repeat(5,1fr)}b{display:block;font-size:30px;margin-top:7px}#metrics b{font-size:20px}#metrics article{padding:13px;background:#0f192c}small,p,footer,th,#sync{font-size:13px;color:#a8bbd3}p{line-height:1.6;margin-bottom:0}footer{text-align:center;padding:25px}.Online,#sync.ok{color:#48dfac}.Offline,#error,#sync.bad,.danger{color:#ff868d}.Checking{color:#ffc35b}.blue{color:#56caff}.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:14px 10px;border-bottom:1px solid #26354b}th{font-weight:500}td small{display:block;margin-top:4px}td button{font-size:13px;padding:6px 10px;margin-right:6px}td span{font-weight:600}tr:last-child td{border:0}.events{max-height:350px}canvas{width:100%;display:block;margin:14px 0}dialog{background:#101c30;width:min(420px,94%);padding:25px}dialog::backdrop{background:#030915bf}label{display:block;margin:18px 0}input:not([type=checkbox]){display:block;width:100%;margin-top:6px}select{max-width:100%}#caption{display:block;margin-top:8px}@media(max-width:800px){#cards,#metrics{grid-template-columns:repeat(2,1fr);gap:8px}article,section{padding:14px}#sync{order:3;width:100%}td,th{padding:12px 6px}strong{font-size:19px}}
+
+aside{border-left:3px solid #51d0ff;background:#102641;padding:16px 20px;margin-bottom:24px;line-height:1.6;color:#c4ddf4;border-radius:8px}aside b{font-size:16px;color:#62d4ff;margin:0 0 3px}td:last-child{white-space:normal}td button{margin-block:3px}#sync{color:#67dbbc}#list:empty{display:none}section:has(#plot):has(select:empty){display:none}
+@media(max-width:760px){table:has(#list) thead{display:none}#list tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #304362}#list td{border:0;white-space:normal;overflow-wrap:anywhere}#list td:last-child{grid-column:1/-1}#list td:nth-child(3):before{content:"Latency · "}#list td:nth-child(4):before{content:"Checked · "}}
+#loginBox{max-width:465px;width:92%;margin:12vh auto}#warning,#saving{color:#ffabb1;margin:14px 0}#loginBox button{margin:4px 0}#loginBox input{font-size:16px} </style>
+<div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private demo workspace · Simulated readings only. Use a unique demo password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="out">Sign out</button></nav></header>
+<main><aside><b>Interactive demo</b> Add a device, then use Disconnect and Reconnect to simulate a network failure. All readings are simulated. Your devices are saved to your account. Sign out on shared computers.</aside><div class="bar"><h1>My devices</h1><button class="primary" id="add">＋ Add device</button></div>
+<div id="cards"></div>
+<section><div class="bar"><h2>Device simulator</h2></div><div class="scroll"><table><thead><tr><th>Device</th><th>Status</th><th>Response time</th><th>Last check</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<section><div class="bar"><h2>Response time</h2><select id="pick" aria-label="Chart device"></select></div>
+<small id="caption"></small><canvas id="plot" height="195" aria-label="Latest response times in milliseconds"></canvas><div id="metrics"></div>
+<p>Simulated uptime uses confirmed online and offline time. Three misses confirm a failure, two replies confirm recovery.</p></section>
+<section><div class="bar"><h2>Recent events</h2></div><div class="scroll events"><table><thead><tr><th>Local time</th><th>Device</th><th>IP address</th><th>Event</th></tr></thead><tbody id="events"></tbody></table></div></section>
+<footer>NetworkPulse · Simulation only · Devices are simulated while this page is open.</footer><p id="saving" role="status"></p></main></div>
+<dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button type="button" id="cancel">Cancel</button><button class="primary" id="save">Save</button></div></form></dialog>
+<script>const $=id=>document.getElementById(id);
+let data, selection="", action, prior, seq=0;
+function el(tag,text,cls=""){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+function stats(id,items){$(id).replaceChildren(...items.map(([name,value,color])=>{const a=el("article","");a.append(el("small",name),el("b",value,color));return a}))}
+function row(id,values){const r=$(id).insertRow();for(const v of values)r.insertCell().append(v)}
+const clock=t=>new Date(t*1000).toLocaleTimeString("en-GB");
+const dur=s=>Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m "+Math.floor(s%60)+"s";
+function draw(){
+ const d=data?.state[selection],h=d?.history||[],c=$("plot"),w=c.clientWidth,scale=devicePixelRatio;
+ c.width=w*scale;c.height=195*scale;c.style.height="195px";const ctx=c.getContext("2d");ctx.scale(scale,scale);
+ ctx.font="12px system-ui";ctx.fillStyle="#a8bbd3";
+ $("caption").textContent=d?"Latest "+h.length+" checks · ms · Gaps indicate missing readings":"Add a device to start monitoring";
+ if(!d){$("metrics").replaceChildren();return}
+ const total=d.up+d.down;
+ stats("metrics",[["Uptime",total?(100*d.up/total).toFixed(2)+"%":"—","Online"],["Downtime",dur(d.down)],["Successful checks",d.good],["Failed checks",d.bad],["Confirmed failures",d.incidents]]);
+ const top=Math.max(50,Math.ceil(Math.max(...h.map(x=>x[1]||0))/50)*50);
+ for(let i=0;i<=4;i++){const y=12+i*38;ctx.fillText(String(top*(4-i)/4),0,y+4);ctx.fillRect(48,y,w-52,.25)}
+ if(!h.length)return;
+ const start=h[0][0],end=h[h.length-1][0];ctx.fillText(clock(start),48,187);if(h.length>1)ctx.fillText(clock(end),w-59,187);
+ let prev;for(const [t,v] of h){
+ const x=48+(w-57)*(t-start)/(end-start||1),y=164-152*v/top;
+ if(v===null){prev=null;ctx.fillStyle="#ffc35b";ctx.fillRect(x-1,159,3,5);continue}
+ ctx.strokeStyle=ctx.fillStyle="#51d0ff";ctx.lineWidth=2;
+ if(prev&&t-prev[2]<=data.config.interval+5){ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(x,y);ctx.stroke()}
+ ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();prev=[x,y,t]
+ }}
+function render(){
+ const names=data.config.devices,ips=Object.keys(names),ds=Object.values(data.state);
+ $("sync").textContent="●  Simulation · "+new Date().toLocaleTimeString("en-GB");$("sync").className="ok";
+ stats("cards",[["Total devices",ips.length,"blue"],...["Online","Offline","Checking"].map(s=>[s,ds.filter(d=>d.status===s).length,s])]);
+ if(!ips.includes(selection))selection=ips[0]||"";
+ const key=JSON.stringify(names);if($("pick").dataset.key!==key){$("pick").replaceChildren(...ips.map(ip=>new Option(names[ip]+" · "+ip,ip)));$("pick").dataset.key=key}
+ $("pick").value=selection;
+ $("list").replaceChildren();
+ for(const ip of ips){
+ const d=data.state[ip],ms=d.history.at(-1)?.[1],name=el("div",names[ip]),actions=el("div","");
+ name.append(el("small",ip));
+ const toggle=el("button",d.cut?"Reconnect":"Disconnect",d.cut?"Online":"Checking");
+ toggle.onclick=()=>{d.cut=!d.cut;d.streak=0;render();persist()};actions.append(toggle);
+ for(const [label,op] of [["Edit","save"],["Delete","delete"]]){const b=el("button",label,op==="delete"?"danger":"blue");b.onclick=()=>openForm(op,ip);actions.append(b)}
+ row("list",[name,el("span",d.error?"Check error":d.status,d.error?"Checking":d.status),el("span",ms==null?"—":ms.toFixed(2)+" ms",ms==null?"":ms<50?"Online":ms<=150?"Checking":"Offline"),d.last?clock(d.last):"—",actions])
+ }
+ if(!ips.length)row("list",["Choose + Add device to start your demo."]);
+ $("events").replaceChildren();for(const [t,n,ip,msg] of data.events)row("events",[t,n,ip,el("span",msg,msg==="Device Offline"?"Offline":"Online")]);
+ if(!data.events.length)row("events",["No events yet"]);draw()
+}
+
+function empty(){return {config:{devices:{},interval:3},state:{},events:[]}}
+let account="",register=false,ready=false,queue=Promise.resolve();
+async function api(path,x={}){
+ const r=await fetch("https://mohmdalbahri.pythonanywhere.com/"+path,{credentials:"omit",method:"POST",headers:{"X-NP-Session":sessionStorage.getItem("np.session")||"","Content-Type":"application/json"},body:JSON.stringify(x)});
+ const v=await r.json();if(v.session)sessionStorage.setItem("np.session",v.session);if(path==="logout"||r.status===401)sessionStorage.removeItem("np.session");if(!r.ok){if(ready&&[401,403].includes(r.status))location.reload();throw Error(v.error||"Sign in again.")}return v
+}
+function persist(){if(!ready)return;const packet={name:account,data:JSON.parse(JSON.stringify(data))};queue=queue.then(()=>api("save",packet)).then(()=>$("saving").textContent="").catch(()=>$("saving").textContent="Unable to save. Check your connection.")}
+function log(ip,msg){data.events.unshift([new Date().toLocaleString("en-GB"),data.config.devices[ip],ip,msg]);data.events.length=Math.min(50,data.events.length)}
+function tick(){
+ const t=Date.now()/1000;
+ for(const [ip,d] of Object.entries(data.state)){
+ const dt=Math.min(4,Math.max(0,t-d.last));
+ if(d.status==="Online")d.up+=dt;
+ if(d.status==="Offline")d.down+=dt;
+ d.last=t;d[d.cut?"bad":"good"]++;
+ d.streak++;const old=d.status;
+ if(d.streak>=(d.cut?3:2))d.status=d.cut?"Offline":"Online";
+ if(old!==d.status){if(d.cut)d.incidents++;log(ip,d.cut?"Device Offline":old==="Offline"?"Connection Restored":"Device Online")}
+ d.history.push([t,d.cut?null:Math.round((12+Math.random()*95)*100)/100]);d.history=d.history.slice(-60)
+ }
+ persist();render()
+}
+function openForm(op,ip=""){
+ action=op;prior=ip;const f=$("fields");f.replaceChildren();$("error").textContent="";
+ $("title").textContent=op==="reset"?"Clear this demo?":op==="delete"?"Remove device?":ip?"Edit device":"Add device";
+ $("save").textContent=op==="reset"?"Reset demo":op==="delete"?"Delete":"Save";
+ if(op!=="save")f.append(el("p",ip?data.config.devices[ip]+" · "+ip:"This clears all devices and events in your account."));
+ else{
+ let i=1;while(data.state["192.0.2."+i])i++;
+ for(const [title,id,v] of [["Device name","device",data.config.devices[ip]||"My phone"],["IPv4 address (example provided)","address",ip||"192.0.2."+i]]){
+ const label=el("label",title),input=el("input","");input.id=id;input.required=true;input.maxLength=48;input.value=v;label.append(input);f.append(label)}
+ f.append(el("p","Use a sample address. No real device information is required."))
+ }
+ $("modal").showModal()
+}
+$("form").onsubmit=e=>{
+ e.preventDefault();
+ if(action==="reset"){data=empty();selection=""}
+ else if(action==="delete"){delete data.state[prior];delete data.config.devices[prior];data.events=data.events.filter(r=>r[2]!==prior)}
+ else{
+ const ip=$("address").value.trim(),name=$("device").value.trim(),parts=ip.split(".");
+ if(!name||parts.length!==4||!parts.every(x=>/^(0|[1-9][0-9]{0,2})$/.test(x)&&Number(x)<=255)){ $("error").textContent="Enter a name and valid IPv4 address.";return }
+ if(ip!==prior&&data.state[ip]){$("error").textContent="Address already added.";return}
+ if(!prior&&Object.keys(data.state).length>=12){$("error").textContent="Demo limit: 12 devices.";return}
+ if(prior&&prior!==ip){delete data.state[prior];delete data.config.devices[prior]}
+ data.config.devices[ip]=name;selection=ip;
+ if(!data.state[ip]){data.state[ip]={status:"Checking",cut:false,good:0,bad:0,streak:0,up:0,down:0,last:0,history:[],incidents:0};log(ip,"Simulation started")}
+ }
+ $("modal").close();persist();render()
+};
+$("add").onclick=()=>openForm("save");$("prefs").onclick=()=>openForm("reset");$("cancel").onclick=()=>$("modal").close();$("pick").onchange=e=>{selection=e.target.value;draw()};window.onresize=draw;
+
+let timer;
+async function boot(){
+ const v=await api("me");account=v.name;data=v.data||empty();ready=true;
+ for(const d of Object.values(data.state))d.last=Date.now()/1000;
+ $("user").value="";$("pass").value="";$("loginBox").hidden=true;$("workspace").hidden=false;$("account").textContent="@"+account;render();timer=setInterval(()=>{if(Object.keys(data.state).length)tick()},3000)
+}
+$("switch").onclick=()=>{register=!register;$("warning").textContent="";$("enter").textContent=$("authTitle").textContent=register?"Create account":"Sign in";$("switch").textContent=register?"Back to sign in":"Create account";$("pass").autocomplete=register?"new-password":"current-password"};
+$("auth").onsubmit=async e=>{e.preventDefault();$("enter").disabled=true;try{await api(register?"register":"login",{name:$("user").value,password:$("pass").value});await boot()}catch(err){$("warning").textContent=err.message}finally{$("enter").disabled=false}};
+$("out").onclick=async()=>{clearInterval(timer);await queue;try{await api("logout");location.replace("/")}catch{$("saving").textContent="Sign out failed. Retry."}};
+window.onresize=()=>{if(ready)draw()};
+window.onpageshow=e=>{if(e.persisted)location.reload()};
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&ready){try{if((await api("me")).name!==account)location.reload()}catch{location.reload()}}});
+boot().catch(e=>{if(e.message!=="Sign in again.")$("warning").textContent="Unable to connect. Please retry."});
+</script></html>
