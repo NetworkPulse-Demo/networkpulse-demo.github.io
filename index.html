@@ -173,17 +173,23 @@ main:has(#real:not([hidden])){width:90%;max-width:1400px;padding:40px 0}
 #real .actions{gap:10px}#real .actions button{white-space:nowrap}
 #health{margin:12px 0}#real .event-row{font-size:16px}
 @media(max-width:900px){#overview{grid-template-columns:1fr 1fr;gap:10px}#overview article{padding:15px}#realRows,#realEvents{padding:12px}.device-row,.event-row{grid-template-columns:minmax(0,1fr) auto;font-size:14px;gap:10px}.device-row .actions,.event-time{grid-column:1/-1}.event-row span:last-child{grid-column:1/-1}.latency:before{content:none}}
-</style>
+#real .actions{flex-wrap:wrap}#real .device-row,#real .device-head{grid-template-columns:1.6fr 1.2fr 1fr 1fr 230px}@media(max-width:1000px){#real .device-row{grid-template-columns:1fr auto}#real .device-head{display:none}#real .actions{grid-column:1/-1;justify-content:flex-start}}#liveDialog input{font-size:16px}#liveError{color:#ff868d}</style>
 <div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private demo workspace · Use a unique password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><label id="repeatBox" style="display:none">Confirm password<input id="repeatPass" type="password" autocomplete="new-password" disabled required></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form><button id="forgot" class="blue" style="background:none;border:none;padding-left:0">Forgot password?</button></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="security">Account recovery</button><button id="out">Sign out</button></nav></header>
 <main><div class="bar"><h1 id="modeTitle">Live monitoring</h1><button id="demoMode">Open simulator</button></div>
 <div id="real">
-<div id="overview"></div><div class="bar"><h2>Monitored Devices</h2><div class="bar"><button id="sound">Enable sound</button><button class="primary" id="linkAgent">+ Add Device</button></div></div>
+<div id="overview"></div><div class="bar"><h2>Monitored Devices</h2><div class="bar"><button id="sound">Enable sound</button><button class="primary" id="addLive">+ Add Device</button></div></div>
 <p id="health" role="status">Loading…</p>
-<div id="guide" hidden><p>Run the monitor on a trusted computer on the same network as your device. Python 3 is required. Use only addresses you have permission to monitor.</p>
+<dialog id="liveDialog" aria-labelledby="liveTitle"><form id="liveForm">
+<h2 id="liveTitle">Add Device</h2>
+<label>Device Name<input id="liveName" required maxlength="48" placeholder="iPhone" autocomplete="off"></label>
+<label>IP Address<input id="liveIP" required maxlength="15" placeholder="192.168.1.10" autocomplete="off" inputmode="decimal"></label>
+<p id="liveError" class="danger" role="alert"></p>
+<div class="bar" style="margin-top:18px"><button type="button" id="cancelLive">Cancel</button><button class="primary" id="saveLive">Save</button></div></form></dialog>
+<div id="guide" hidden><div class="bar"><h2 id="pairTitle">Monitor setup</h2><button id="closeGuide">Close</button></div><p>Run the monitor on a trusted computer on the same network as your device. Python 3 is required. Use only addresses you have permission to monitor.</p>
 <p><a download="NetworkPulse.py" id="agentFile">Download NetworkPulse.py</a></p>
 <p>Mac Terminal · <code>python3 ~/Downloads/NetworkPulse.py</code></p>
-<p>Enter the device IPv4 address and name in Terminal. Paste this private code when asked. It is hidden while you type, works once and expires in 10 minutes.</p>
-<input readonly aria-label="Private pairing code" id="linkCode"><p>Keep the monitor running. Repeat for each device. Unlink to revoke access.</p></div>
+<p>Paste the private code in Terminal, check the address and type y to confirm. It is hidden while you type, works once and expires in 10 minutes.</p>
+<input readonly aria-label="Private pairing code" id="linkCode"><p>Keep the monitor running. Repeat for each device. Delete the device to revoke access.</p></div>
 <div id="realRows"></div><h2>Recent Events</h2><div id="realEvents"></div><p>Two replies confirm Online. Three missed replies confirm Offline. Sleep or blocked ping can cause missed replies. Monitor paused means reports stopped.</p></div>
 <div id="simBox" hidden>
 <aside><b>Interactive demo</b> Add a device, then use Disconnect and Reconnect to simulate a network failure. All readings are simulated. Your devices are saved to your account. Sign out on shared computers.</aside><div class="bar"><h1>My devices</h1><button class="primary" id="add">＋ Add device</button></div>
@@ -362,15 +368,33 @@ $("rf").onsubmit=async e=>{
 };
 $("recover").oncancel=e=>{if($("go").disabled)e.preventDefault()};
 let allowedLive=false,liveMode=false,reading=false,lastEvent=null,audioCtx,liveTimer,linkedCount=0;
-$("agentFile").href=URL.createObjectURL(new Blob(["\"\"\"NetworkPulse local monitor. Run with Python 3 on a trusted computer.\"\"\"\nimport getpass, ipaddress, json, platform, re, subprocess, time, urllib.request, urllib.error\n\nHOST = \"https://mohmdalbahri.pythonanywhere.com\"\ndef send(path, data):\n    req = urllib.request.Request(HOST + \"/\" + path, json.dumps(data).encode(),\n        {\"Content-Type\": \"application/json\", \"Origin\": HOST})\n    with urllib.request.urlopen(req,timeout=8) as res:\n        return json.load(res)\n\ndef local(ip):\n    a=ipaddress.IPv4Address(ip)\n    if a.is_multicast or a.is_unspecified or a.is_reserved or a.is_loopback or str(a).endswith(\".255\"):\n        return False\n    if platform.system()==\"Darwin\":\n        r=subprocess.run([\"/sbin/route\",\"-n\",\"get\",ip],capture_output=True,text=True,timeout=3)\n        return r.returncode==0 and re.search(r\"interface:\\s+en\\d+\",r.stdout) and \"GATEWAY\" not in r.stdout\n    return any(a in ipaddress.ip_network(net) for net in (\"10.0.0.0/8\",\"172.16.0.0/12\",\"192.168.0.0/16\"))\n\ndef check(ip):\n    if not local(ip): raise ValueError(\"Use an authorized local device on this network.\")\n    opts={\"Windows\":[\"-n\",\"1\",\"-w\",\"1200\"],\"Darwin\":[\"-c\",\"1\",\"-W\",\"1200\"]}.get(platform.system(),[\"-c\",\"1\",\"-W\",\"2\"])\n    start=time.monotonic()\n    p=subprocess.run([\"ping\",*opts,ip],capture_output=True,timeout=5)\n    output=p.stdout.decode(errors=\"ignore\")\n    if p.returncode or \"ttl=\" not in output.lower():return None\n    match=re.search(r\"time[=<]\\s*([0-9.]+)\",output)\n    return round(float(match[1]) if match else (time.monotonic()-start)*1000,2)\n\ndef run():\n    print(\"Only monitor your own authorized device. Its name, IP, ping results and times go to your NetworkPulse account. Ctrl+C stops.\")\n    ip=str(ipaddress.IPv4Address(input(\"Device IPv4 address: \").strip()))\n    if not local(ip):raise ValueError(\"This address is not on a supported local network.\")\n    label=input(\"Device name: \").strip()\n    if not 1<=len(label)<=48:raise ValueError(\"Enter a name (1\u201348 characters).\")\n    key=getpass.getpass(\"Private pairing code: \").strip()\n    token=send(\"pair\",dict(key=key,ip=ip,label=label))[\"token\"]\n    while True:\n        try:\n            ms=check(ip)\n            result=send(\"report\",dict(token=token,ms=ms))\n            print(time.strftime(\"%H:%M:%S\"),label,result[\"status\"],ms if ms is not None else \"No reply\")\n        except urllib.error.HTTPError as e:\n            if e.code in (400,401,403,404):raise\n            print(\"Server unavailable. Retrying.\")\n        except (OSError,subprocess.TimeoutExpired):\n            print(\"Check or upload failed. Retrying.\")\n        time.sleep(3)\n\nif __name__==\"__main__\":\n    try:run()\n    except KeyboardInterrupt:print(\"Stopped.\")\n    except urllib.error.HTTPError as e:print(\"Pairing expired, device already linked, or access revoked.\",e.code)\n    except (ValueError,OSError,subprocess.TimeoutExpired) as e:print(e)\n"],{type:"text/plain"}));
-$("linkCode").onclick=()=> $("linkCode").select();
-$("linkAgent").onclick=async()=>{
- if(!$("guide").hidden){hidePair();return}
- $("linkAgent").disabled=true;
- try{const v=await api("link");$("linkCode").value=v.key;$("guide").hidden=false;$("linkAgent").textContent="Close instructions";clearTimeout(liveTimer);liveTimer=setTimeout(hidePair,600000)}
- catch{$("health").textContent="Could not start pairing. Try again."}finally{$("linkAgent").disabled=false}
+$("agentFile").href=URL.createObjectURL(new Blob(["\"\"\"NetworkPulse local monitor. Run with Python 3 on a trusted computer.\"\"\"\nimport getpass, ipaddress, json, platform, re, subprocess, time, urllib.request, urllib.error\n\nHOST = \"https://mohmdalbahri.pythonanywhere.com\"\ndef send(path, data):\n    req = urllib.request.Request(HOST + \"/\" + path, json.dumps(data).encode(),\n        {\"Content-Type\": \"application/json\", \"Origin\": HOST})\n    with urllib.request.urlopen(req,timeout=8) as res:\n        return json.load(res)\n\ndef local(ip):\n    a=ipaddress.IPv4Address(ip)\n    if a.is_multicast or a.is_unspecified or a.is_reserved or a.is_loopback or str(a).endswith(\".255\"):\n        return False\n    if platform.system()==\"Darwin\":\n        r=subprocess.run([\"/sbin/route\",\"-n\",\"get\",ip],capture_output=True,text=True,timeout=3)\n        return r.returncode==0 and re.search(r\"interface:\\s+en\\d+\",r.stdout) and \"GATEWAY\" not in r.stdout\n    return any(a in ipaddress.ip_network(net) for net in (\"10.0.0.0/8\",\"172.16.0.0/12\",\"192.168.0.0/16\"))\n\ndef check(ip):\n    if not local(ip): raise ValueError(\"Use an authorized local device on this network.\")\n    opts={\"Windows\":[\"-n\",\"1\",\"-w\",\"1200\"],\"Darwin\":[\"-c\",\"1\",\"-W\",\"1200\"]}.get(platform.system(),[\"-c\",\"1\",\"-W\",\"2\"])\n    start=time.monotonic()\n    p=subprocess.run([\"ping\",*opts,ip],capture_output=True,timeout=5)\n    output=p.stdout.decode(errors=\"ignore\")\n    if p.returncode or \"ttl=\" not in output.lower():return None\n    match=re.search(r\"time[=<]\\s*([0-9.]+)\",output)\n    return round(float(match[1]) if match else (time.monotonic()-start)*1000,2)\n\ndef run():\n    print(\"Only monitor your own authorized device. Its name, IP, ping results and times go to your NetworkPulse account. Ctrl+C stops.\")\n    key=getpass.getpass(\"Private pairing code: \").strip()\n    device=send(\"pair\",dict(key=key))\n    ip=str(ipaddress.IPv4Address(device[\"ip\"]))\n    if not local(ip):raise ValueError(\"Not a supported local address.\")\n    label=device[\"label\"]\n    token=device[\"token\"]\n    print(\"Device:\",repr(label),ip)\n    if input(\"Monitor this authorized device? [y/N] \").strip().lower()!=\"y\":return\n    while True:\n        try:\n            ms=check(ip)\n            result=send(\"report\",dict(token=token,ms=ms))\n            print(time.strftime(\"%H:%M:%S\"),label,result[\"status\"],ms if ms is not None else \"No reply\")\n        except urllib.error.HTTPError as e:\n            if e.code in (400,401,403,404):raise\n            print(\"Server unavailable. Retrying.\")\n        except (OSError,subprocess.TimeoutExpired):\n            print(\"Check or upload failed. Retrying.\")\n        time.sleep(3)\n\nif __name__==\"__main__\":\n    try:run()\n    except KeyboardInterrupt:print(\"Stopped.\")\n    except urllib.error.HTTPError as e:print(\"Pairing expired, device already linked, or access revoked.\",e.code)\n    except (ValueError,OSError,subprocess.TimeoutExpired) as e:print(e)\n"],{type:"text/plain"}));
+let editingIP="",pairIP="";
+function liveForm(ip="",name=""){
+ hidePair();editingIP=ip;$("liveTitle").textContent=ip?"Edit Device":"Add Device";
+ $("liveName").value=name;$("liveIP").value=ip;$("liveError").textContent="";
+ $("liveDialog").showModal();$("liveName").focus()
+}
+$("addLive").onclick=()=>liveForm();
+$("cancelLive").onclick=()=>$("liveDialog").close();
+$("liveForm").onsubmit=async e=>{
+ e.preventDefault();
+ const ip=$("liveIP").value.trim(),label=$("liveName").value.trim(),old=editingIP,parts=ip.split(".");
+ if(!label||parts.length!==4||!parts.every(n=>/^(0|[1-9][0-9]{0,2})$/.test(n)&&Number(n)<256)){
+ $("liveError").textContent="Enter a device name and valid IPv4 address.";return}
+ if(old&&old!==ip&&!confirm("Changing the IP stops the current monitor. Continue?"))return;
+ $("saveLive").disabled=true;
+ try{await api("device",{label,ip,old});if(data.liveNames){delete data.liveNames[old];delete data.liveNames[ip];persist()}
+ $("liveDialog").close();await readLive()}
+ catch(err){$("liveError").textContent=err.message}finally{$("saveLive").disabled=false}
 };
-function hidePair(){$("guide").hidden=true;$("linkCode").value="";$("linkAgent").textContent="+ Add Device"}
+$("closeGuide").onclick=()=>hidePair();
+$("linkCode").onclick=()=> $("linkCode").select();
+async function setup(ip){
+ try{const v=await api("link",{ip});pairIP=ip;$("pairTitle").textContent="Monitor "+ip;$("linkCode").value=v.key;$("guide").hidden=false;clearTimeout(liveTimer);liveTimer=setTimeout(hidePair,600000);$("guide").scrollIntoView({block:"nearest"})}
+ catch{$("health").textContent="Could not start pairing. Try again."}
+}
+function hidePair(){pairIP="";$("guide").hidden=true;$("linkCode").value=""}
 function tone(up){
  if(!audioCtx)return;
  const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
@@ -387,21 +411,22 @@ async function readLive(){
  try{
  const v=await api("live");if(!liveMode)return;
  $("sync").textContent="● Live · "+clock(v.now);$("sync").className="ok";
- if(v.rows.length>linkedCount)hidePair();linkedCount=v.rows.length;
- $("health").textContent=linkedCount?linkedCount+" linked · Refreshes every 4 seconds":"No linked devices. Choose Add Device to start. Your simulated devices are in Open simulator.";
+ if(pairIP&&!v.rows.some(r=>r[1]===pairIP&&(!r[2]||v.now-r[2]>25)))hidePair();linkedCount=v.rows.length;
+ $("health").textContent=linkedCount?linkedCount+" saved · Use Set up to start real checks on your network.":"Choose Add Device and enter the device name and IP address.";
  const counts={Online:0,Offline:0,Checking:0};
  $("realRows").replaceChildren();
- if(!linkedCount)$("realRows").append(el("p","No linked devices yet."));
+ if(!linkedCount)$("realRows").append(el("p","No devices yet."));
  else{
  const head=el("div","","device-head");
  for(const label of ["Device","IP Address","Status","Response Time","Actions"])head.append(el("span",label));
  $("realRows").append(head)}
  for(const [name,ip,last,state,ms,since] of v.rows){
- const paused=!last||v.now-last>25,status=paused?(last?"Monitor paused":"Checking"):state;
+ const paused=!last||v.now-last>25,status=paused?(last?"Monitor paused":"Awaiting monitor"):state;
  counts[paused?"Checking":state]++;
  const card=el("div","","device-row"),actions=el("div","","actions"),edit=el("button","Edit","edit-btn"),del=el("button","Delete","delete-btn");
  const label=data.liveNames?.[ip]||name;
- edit.onclick=()=>{const val=prompt("Device display name",label)?.trim();if(!val)return;if(val.length>48)return alert("Use up to 48 characters.");data.liveNames??={};data.liveNames[ip]=val;persist();readLive()};
+ edit.onclick=()=>liveForm(ip,label);
+ if(paused){const start=el("button","Set up","blue");start.onclick=()=>setup(ip);actions.append(start)}
  del.onclick=async()=>{if(confirm("Remove "+label+" and stop its reports?")){try{await api("unlink",{ip});if(data.liveNames){delete data.liveNames[ip];persist()}await readLive()}catch{$("health").textContent="Unable to remove device."}}};
  actions.append(edit,del);
  const missing=paused||ms==null;
