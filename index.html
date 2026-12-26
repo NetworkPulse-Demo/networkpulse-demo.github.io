@@ -3,7 +3,7 @@
 aside{border-left:3px solid #51d0ff;background:#102641;padding:16px 20px;margin-bottom:24px;line-height:1.6;color:#c4ddf4;border-radius:8px}aside b{font-size:16px;color:#62d4ff;margin:0 0 3px}td:last-child{white-space:normal}td button{margin-block:3px}#sync{color:#67dbbc}#list:empty{display:none}section:has(#plot):has(select:empty){display:none}
 @media(max-width:760px){table:has(#list) thead{display:none}#list tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #304362}#list td{border:0;white-space:normal;overflow-wrap:anywhere}#list td:last-child{grid-column:1/-1}#list td:nth-child(3):before{content:"Latency · "}#list td:nth-child(4):before{content:"Checked · "}}
 #loginBox{max-width:465px;width:92%;margin:12vh auto}#warning,#saving{color:#ffabb1;margin:14px 0}#loginBox button{margin:4px 0}#loginBox input{font-size:16px} </style>
-<div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private demo workspace · Simulated readings only. Use a unique demo password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="out">Sign out</button></nav></header>
+<div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private demo workspace · Simulated readings only. Use a unique demo password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><label id="repeatBox" style="display:none">Confirm password<input id="repeatPass" type="password" autocomplete="new-password" disabled required></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form><button id="forgot" class="blue" style="background:none;border:none;padding-left:0">Forgot password?</button></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="security">Account recovery</button><button id="out">Sign out</button></nav></header>
 <main><aside><b>Interactive demo</b> Add a device, then use Disconnect and Reconnect to simulate a network failure. All readings are simulated. Your devices are saved to your account. Sign out on shared computers.</aside><div class="bar"><h1>My devices</h1><button class="primary" id="add">＋ Add device</button></div>
 <div id="cards"></div>
 <section><div class="bar"><h2>Device simulator</h2></div><div class="scroll"><table><thead><tr><th>Device</th><th>Status</th><th>Response time</th><th>Last check</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div></section>
@@ -13,7 +13,15 @@ aside{border-left:3px solid #51d0ff;background:#102641;padding:16px 20px;margin-
 <section><div class="bar"><h2>Recent events</h2></div><div class="scroll events"><table><thead><tr><th>Local time</th><th>Device</th><th>IP address</th><th>Event</th></tr></thead><tbody id="events"></tbody></table></div></section>
 <footer>NetworkPulse · Simulation only · Devices are simulated while this page is open.</footer><p id="saving" role="status"></p></main></div>
 <dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button type="button" id="cancel">Cancel</button><button class="primary" id="save">Save</button></div></form></dialog>
-<script>const $=id=>document.getElementById(id);
+<dialog id="recover" aria-labelledby="rt"><h2 id="rt"></h2><p id="hint"></p>
+<form id="rf">
+<label id="un">Username<input id="rn" required pattern="[a-zA-Z0-9_]{3,32}" autocomplete="username"></label>
+<label id="em">Email<input type="email" id="re" required autocomplete="email"></label>
+<label id="ck">Recovery key or email code<input id="rc" required autocomplete="one-time-code" autocapitalize="off" spellcheck="false"></label>
+<label id="pw"><span id="pt"></span><input type="password" id="rp" required minlength="10" maxlength="128"></label>
+<label id="cf">Confirm new password<input type="password" id="confirmNew" required autocomplete="new-password"></label>
+<p id="rm" role="alert" class="danger"></p><button class="primary" id="go"></button> <button type="button" id="closeR">Close</button></form>
+<p><button id="other" hidden></button></p></dialog><script>const $=id=>document.getElementById(id);
 let data, selection="", action, prior, seq=0;
 function el(tag,text,cls=""){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
 function stats(id,items){$(id).replaceChildren(...items.map(([name,value,color])=>{const a=el("article","");a.append(el("small",name),el("b",value,color));return a}))}
@@ -118,11 +126,50 @@ async function boot(){
  for(const d of Object.values(data.state))d.last=Date.now()/1000;
  $("user").value="";$("pass").value="";$("loginBox").hidden=true;$("workspace").hidden=false;$("account").textContent="@"+account;render();timer=setInterval(()=>{if(Object.keys(data.state).length)tick()},3000)
 }
-$("switch").onclick=()=>{register=!register;$("warning").textContent="";$("enter").textContent=$("authTitle").textContent=register?"Create account":"Sign in";$("switch").textContent=register?"Back to sign in":"Create account";$("pass").autocomplete=register?"new-password":"current-password"};
-$("auth").onsubmit=async e=>{e.preventDefault();$("enter").disabled=true;try{await api(register?"register":"login",{name:$("user").value,password:$("pass").value});await boot()}catch(err){$("warning").textContent=err.message}finally{$("enter").disabled=false}};
+$("switch").onclick=()=>{register=!register;$("repeatBox").style.display=register?"block":"none";$("repeatPass").disabled=!register;$("repeatPass").value="";$("forgot").hidden=register;$("warning").textContent="";$("enter").textContent=$("authTitle").textContent=register?"Create account":"Sign in";$("switch").textContent=register?"Back to sign in":"Create account";$("pass").autocomplete=register?"new-password":"current-password"};
+$("auth").onsubmit=async e=>{e.preventDefault();$("enter").disabled=true;try{if(register&&$("repeatPass").value!==$("pass").value)throw Error("Passwords do not match.");await api(register?"register":"login",{name:$("user").value,password:$("pass").value});await boot();$("repeatPass").value="";if(register)recovery("backup")}catch(err){$("warning").textContent=err.message}finally{$("enter").disabled=false}};
 $("out").onclick=async()=>{clearInterval(timer);await queue;try{await api("logout");location.replace("/")}catch{$("saving").textContent="Sign out failed. Retry."}};
 window.onresize=()=>{if(ready)draw()};
 window.onpageshow=e=>{if(e.persisted)location.reload()};
 document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&ready){try{if((await api("me")).name!==account)location.reload()}catch{location.reload()}}});
+let mode,mail=false;
+api("options").then(v=>{mail=v.mail}).catch(()=>{});
+function recovery(m){
+ mode=m;
+ const setup=m==="backup",reset=m==="reset",request=m==="forgot",enroll=m==="enroll";
+ $("rf").reset();$("rm").textContent="";
+ $("rt").textContent=({backup:"Account recovery",reset:"Reset password",forgot:"Request email code",enroll:"Link recovery email",verify:"Verify email"})[m];
+ $("hint").textContent=setup?"Save a single-use key before you forget your password. Generating a key replaces your previous one.":reset?"Use the key you saved in Account recovery. Choose at least 10 characters. All sessions will end.":request?"Enter your username and verified email.":enroll?"Confirm your password to link a recovery address.":"Enter the six digits sent to your email within 10 minutes.";
+ for(const [id,show] of Object.entries({un:!ready,em:request||enroll,ck:reset||m==="verify",pw:reset||setup||enroll,cf:reset})){
+ $(id).style.display=show?"block":"none";$(id).querySelector("input").disabled=!show}
+ $("rn").value=$("user").value;
+ $("pt").textContent=reset?"New password":"Current password";
+ $("rp").autocomplete=reset?"new-password":"current-password";
+ $("go").hidden=false;$("go").textContent=setup?"Generate key":reset?"Reset password":m==="verify"?"Verify":"Send code";
+ $("other").hidden=!mail||!(setup||reset);$("other").textContent=setup?"Link email":"Send email code";
+ if(!$("recover").open)$("recover").showModal();
+}
+$("other").onclick=()=>recovery(ready?"enroll":"forgot");
+$("forgot").onclick=()=>recovery("reset");
+$("security").onclick=()=>recovery("backup");
+$("closeR").onclick=()=>$("recover").close();
+$("recover").onclose=()=>{$("rf").reset();$("hint").textContent="";$("rm").textContent=""};
+$("rf").onsubmit=async e=>{
+ e.preventDefault();const m=mode,name=ready?account:$("rn").value,password=$("rp").value;
+ if(m==="reset"&&password!==$("confirmNew").value){$("rm").textContent="Passwords do not match.";return}
+ $("go").disabled=true;$("other").disabled=true;$("closeR").disabled=true;
+ try{
+ const v=await api(m,{name,password,code:$("rc").value,email:$("re").value});
+ if(m==="forgot"){$("user").value=name;recovery("reset");$("hint").textContent="If the details match, use the email code within 10 minutes."}
+ else if(m==="enroll")recovery("verify");
+ else if(m==="backup"){
+ $("rf").reset();$("pw").style.display="none";$("go").hidden=true;$("other").hidden=true;
+ $("hint").textContent="Store this key in your password manager. It appears only once.";
+ const k=document.createElement("input");k.readOnly=true;k.value=v.key;k.onclick=()=>k.select();k.setAttribute("aria-label","Recovery key");$("hint").append(k);k.select()
+ }else if(m==="verify"){$("recover").close();alert("Recovery email verified.")}
+ else{$("recover").close();if(register)$("switch").click();$("user").value=name;$("pass").value="";$("warning").textContent="Password updated. Sign in and generate a new recovery key."}
+ }catch(err){$("rm").textContent=err.message}finally{$("go").disabled=$("other").disabled=$("closeR").disabled=false}
+};
+$("recover").oncancel=e=>{if($("go").disabled)e.preventDefault()};
 boot().catch(e=>{if(e.message!=="Sign in again.")$("warning").textContent="Unable to connect. Please retry."});
 </script></html>
