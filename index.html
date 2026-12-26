@@ -29,10 +29,10 @@ function row(id,values){const r=$(id).insertRow();for(const v of values)r.insert
 const clock=t=>new Date(t*1000).toLocaleTimeString("en-GB");
 const dur=s=>Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m "+Math.floor(s%60)+"s";
 function draw(){
- const d=data?.state[selection],h=d?.history||[],c=$("plot"),w=c.clientWidth,scale=devicePixelRatio;
+ const d=data?.state[selection],h=d?.history||[],c=$("plot"),w=c.clientWidth,scale=Math.min(2,devicePixelRatio);
  c.width=w*scale;c.height=195*scale;c.style.height="195px";const ctx=c.getContext("2d");ctx.scale(scale,scale);
  ctx.font="12px system-ui";ctx.fillStyle="#a8bbd3";
- $("caption").textContent=d?"Latest "+h.length+" checks · ms · Gaps indicate missing readings":"Add a device to start monitoring";
+ $("caption").textContent=d?"Simulated · 1s interval · "+h.length+" checks · ms · Gaps indicate missing readings":"Add a device to start monitoring";
  if(!d){$("metrics").replaceChildren();return}
  const total=d.up+d.down;
  stats("metrics",[["Uptime",total?(100*d.up/total).toFixed(2)+"%":"—","Online"],["Downtime",dur(d.down)],["Successful checks",d.good],["Failed checks",d.bad],["Confirmed failures",d.incidents]]);
@@ -59,7 +59,7 @@ function render(){
  const d=data.state[ip],ms=d.history.at(-1)?.[1],name=el("div",names[ip]),actions=el("div","");
  name.append(el("small",ip));
  const toggle=el("button",d.cut?"Reconnect":"Disconnect",d.cut?"Online":"Checking");
- toggle.onclick=()=>{d.cut=!d.cut;d.streak=0;render();persist()};actions.append(toggle);
+ toggle.onclick=()=>{d.cut=!d.cut;d.streak=0;tick(ip)};actions.append(toggle);
  for(const [label,op] of [["Edit","save"],["Delete","delete"]]){const b=el("button",label,op==="delete"?"danger":"blue");b.onclick=()=>openForm(op,ip);actions.append(b)}
  row("list",[name,el("span",d.error?"Check error":d.status,d.error?"Checking":d.status),el("span",ms==null?"—":ms.toFixed(2)+" ms",ms==null?"":ms<50?"Online":ms<=150?"Checking":"Offline"),d.last?clock(d.last):"—",actions])
  }
@@ -68,27 +68,32 @@ function render(){
  if(!data.events.length)row("events",["No events yet"]);draw()
 }
 
-function empty(){return {config:{devices:{},interval:3},state:{},events:[]}}
+function empty(){return {config:{devices:{},interval:1},state:{},events:[]}}
 let account="",register=false,ready=false,queue=Promise.resolve();
 async function api(path,x={}){
  const r=await fetch("https://mohmdalbahri.pythonanywhere.com/"+path,{credentials:"omit",method:"POST",headers:{"X-NP-Session":sessionStorage.getItem("np.session")||"","Content-Type":"application/json"},body:JSON.stringify(x)});
  const v=await r.json();if(v.session)sessionStorage.setItem("np.session",v.session);if(path==="logout"||r.status===401)sessionStorage.removeItem("np.session");if(!r.ok){if(ready&&[401,403].includes(r.status))location.reload();throw Error(v.error||"Sign in again.")}return v
 }
-function persist(){if(!ready)return;const packet={name:account,data:JSON.parse(JSON.stringify(data))};queue=queue.then(()=>api("save",packet)).then(()=>$("saving").textContent="").catch(()=>$("saving").textContent="Unable to save. Check your connection.")}
+let lastSave=0, pending=null,draining=false;
+function persist(){if(!ready)return;lastSave=Date.now();const packet={name:account,data:JSON.parse(JSON.stringify(data))};pending=packet;if(draining)return;draining=true;
+ queue=(async()=>{try{while(pending){const next=pending;pending=null;try{await api("save",next);$("saving").textContent=""}catch{$("saving").textContent="Unable to save. Check your connection."}}}finally{draining=false}})()}
 function log(ip,msg){data.events.unshift([new Date().toLocaleString("en-GB"),data.config.devices[ip],ip,msg]);data.events.length=Math.min(50,data.events.length)}
-function tick(){
+function tick(only=""){
+ let changed=!!only;
  const t=Date.now()/1000;
  for(const [ip,d] of Object.entries(data.state)){
- const dt=Math.min(4,Math.max(0,t-d.last));
+ if(only&&only!==ip)continue;
+ if(!only&&t-d.last<0.85)continue;
+ const dt=d.last?Math.min(1.5,Math.max(0,t-d.last)):0;
  if(d.status==="Online")d.up+=dt;
  if(d.status==="Offline")d.down+=dt;
  d.last=t;d[d.cut?"bad":"good"]++;
  d.streak++;const old=d.status;
  if(d.streak>=(d.cut?3:2))d.status=d.cut?"Offline":"Online";
- if(old!==d.status){if(d.cut)d.incidents++;log(ip,d.cut?"Device Offline":old==="Offline"?"Connection Restored":"Device Online")}
+ if(old!==d.status){changed=true;if(d.cut)d.incidents++;log(ip,d.cut?"Device Offline":old==="Offline"?"Connection Restored":"Device Online")}
  d.history.push([t,d.cut?null:Math.round((12+Math.random()*95)*100)/100]);d.history=d.history.slice(-60)
  }
- persist();render()
+ render();if(changed||Date.now()-lastSave>=3000)persist()
 }
 function openForm(op,ip=""){
  action=op;prior=ip;const f=$("fields");f.replaceChildren();$("error").textContent="";
@@ -116,22 +121,22 @@ $("form").onsubmit=e=>{
  data.config.devices[ip]=name;selection=ip;
  if(!data.state[ip]){data.state[ip]={status:"Checking",cut:false,good:0,bad:0,streak:0,up:0,down:0,last:0,history:[],incidents:0};log(ip,"Simulation started")}
  }
- $("modal").close();persist();render()
+ $("modal").close();if(action==="save"&&!data.state[selection].last)tick(selection);else{render();persist()}
 };
 $("add").onclick=()=>openForm("save");$("prefs").onclick=()=>openForm("reset");$("cancel").onclick=()=>$("modal").close();$("pick").onchange=e=>{selection=e.target.value;draw()};window.onresize=draw;
 
 let timer;
 async function boot(){
  const v=await api("me");account=v.name;data=v.data||empty();ready=true;
- for(const d of Object.values(data.state))d.last=Date.now()/1000;
- $("user").value="";$("pass").value="";$("loginBox").hidden=true;$("workspace").hidden=false;$("account").textContent="@"+account;render();timer=setInterval(()=>{if(Object.keys(data.state).length)tick()},3000)
+ data.config.interval=1;for(const d of Object.values(data.state))d.last=0;
+ $("user").value="";$("pass").value="";$("loginBox").hidden=true;$("workspace").hidden=false;$("account").textContent="@"+account;tick();timer=setInterval(()=>{if(!document.hidden&&Object.keys(data.state).length)tick()},1000)
 }
 $("switch").onclick=()=>{register=!register;$("repeatBox").style.display=register?"block":"none";$("repeatPass").disabled=!register;$("repeatPass").value="";$("forgot").hidden=register;$("warning").textContent="";$("enter").textContent=$("authTitle").textContent=register?"Create account":"Sign in";$("switch").textContent=register?"Back to sign in":"Create account";$("pass").autocomplete=register?"new-password":"current-password"};
 $("auth").onsubmit=async e=>{e.preventDefault();$("enter").disabled=true;try{if(register&&$("repeatPass").value!==$("pass").value)throw Error("Passwords do not match.");await api(register?"register":"login",{name:$("user").value,password:$("pass").value});await boot();$("repeatPass").value="";if(register)recovery("backup")}catch(err){$("warning").textContent=err.message}finally{$("enter").disabled=false}};
 $("out").onclick=async()=>{clearInterval(timer);await queue;try{await api("logout");location.replace("/")}catch{$("saving").textContent="Sign out failed. Retry."}};
 window.onresize=()=>{if(ready)draw()};
 window.onpageshow=e=>{if(e.persisted)location.reload()};
-document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&ready){try{if((await api("me")).name!==account)location.reload()}catch{location.reload()}}});
+document.addEventListener("visibilitychange",async()=>{if(document.hidden&&ready){persist();return}if(!document.hidden&&ready){tick();try{if((await api("me")).name!==account)location.reload()}catch{location.reload()}}});
 let mode,mail=false;
 api("options").then(v=>{mail=v.mail}).catch(()=>{});
 function recovery(m){
