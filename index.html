@@ -1,17 +1,29 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetworkPulse · Demo</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://mohmdalbahri.pythonanywhere.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>*{box-sizing:border-box}body{margin:0;background:#0a1120;color:#f0f6ff;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#101b2e;border-bottom:1px solid #26364c}main,nav{width:min(1180px,93%);margin:auto}nav,.bar,strong{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{padding:18px 0}strong{font-size:23px;gap:8px;color:#52ceff;margin-right:auto}.bar{justify-content:space-between}main{padding:28px 0}h1,h2{margin:0;font-size:clamp(21px,3vw,29px);letter-spacing:-.6px}h2{font-size:19px}button,input,select,dialog{font:inherit;color:inherit;background:#172740;border:1px solid #354965;border-radius:9px;padding:9px 13px}button,a,select{cursor:pointer}button:hover,a:hover{filter:brightness(1.25)}.primary{background:#4ecaff;color:#04192b;font-weight:650}a{color:#65cfff;text-decoration:none}section,article{background:#121e32;border:1px solid #263750;border-radius:16px;padding:22px}section,#cards{margin-top:20px}#cards,#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}#metrics{grid-template-columns:repeat(5,1fr)}b{display:block;font-size:30px;margin-top:7px}#metrics b{font-size:20px}#metrics article{padding:13px;background:#0f192c}small,p,footer,th,#sync{font-size:13px;color:#a8bbd3}p{line-height:1.6;margin-bottom:0}footer{text-align:center;padding:25px}.Online,#sync.ok{color:#48dfac}.Offline,#error,#sync.bad,.danger{color:#ff868d}.Checking{color:#ffc35b}.blue{color:#56caff}.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:14px 10px;border-bottom:1px solid #26354b}th{font-weight:500}td small{display:block;margin-top:4px}td button{font-size:13px;padding:6px 10px;margin-right:6px}td span{font-weight:600}tr:last-child td{border:0}.events{max-height:350px}canvas{width:100%;display:block;margin:14px 0}dialog{background:#101c30;width:min(420px,94%);padding:25px}dialog::backdrop{background:#030915bf}label{display:block;margin:18px 0}input:not([type=checkbox]){display:block;width:100%;margin-top:6px}select{max-width:100%}#caption{display:block;margin-top:8px}@media(max-width:800px){#cards,#metrics{grid-template-columns:repeat(2,1fr);gap:8px}article,section{padding:14px}#sync{order:3;width:100%}td,th{padding:12px 6px}strong{font-size:19px}}
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetworkPulse · Monitor</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://mohmdalbahri.pythonanywhere.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><style>*{box-sizing:border-box}body{margin:0;background:#0a1120;color:#f0f6ff;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#101b2e;border-bottom:1px solid #26364c}main,nav{width:min(1180px,93%);margin:auto}nav,.bar,strong{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{padding:18px 0}strong{font-size:23px;gap:8px;color:#52ceff;margin-right:auto}.bar{justify-content:space-between}main{padding:28px 0}h1,h2{margin:0;font-size:clamp(21px,3vw,29px);letter-spacing:-.6px}h2{font-size:19px}button,input,select,dialog{font:inherit;color:inherit;background:#172740;border:1px solid #354965;border-radius:9px;padding:9px 13px}button,a,select{cursor:pointer}button:hover,a:hover{filter:brightness(1.25)}.primary{background:#4ecaff;color:#04192b;font-weight:650}a{color:#65cfff;text-decoration:none}section,article{background:#121e32;border:1px solid #263750;border-radius:16px;padding:22px}section,#cards{margin-top:20px}#cards,#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}#metrics{grid-template-columns:repeat(5,1fr)}b{display:block;font-size:30px;margin-top:7px}#metrics b{font-size:20px}#metrics article{padding:13px;background:#0f192c}small,p,footer,th,#sync{font-size:13px;color:#a8bbd3}p{line-height:1.6;margin-bottom:0}footer{text-align:center;padding:25px}.Online,#sync.ok{color:#48dfac}.Offline,#error,#sync.bad,.danger{color:#ff868d}.Checking{color:#ffc35b}.blue{color:#56caff}.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:14px 10px;border-bottom:1px solid #26354b}th{font-weight:500}td small{display:block;margin-top:4px}td button{font-size:13px;padding:6px 10px;margin-right:6px}td span{font-weight:600}tr:last-child td{border:0}.events{max-height:350px}canvas{width:100%;display:block;margin:14px 0}dialog{background:#101c30;width:min(420px,94%);padding:25px}dialog::backdrop{background:#030915bf}label{display:block;margin:18px 0}input:not([type=checkbox]){display:block;width:100%;margin-top:6px}select{max-width:100%}#caption{display:block;margin-top:8px}@media(max-width:800px){#cards,#metrics{grid-template-columns:repeat(2,1fr);gap:8px}article,section{padding:14px}#sync{order:3;width:100%}td,th{padding:12px 6px}strong{font-size:19px}}
 
 aside{border-left:3px solid #51d0ff;background:#102641;padding:16px 20px;margin-bottom:24px;line-height:1.6;color:#c4ddf4;border-radius:8px}aside b{font-size:16px;color:#62d4ff;margin:0 0 3px}td:last-child{white-space:normal}td button{margin-block:3px}#sync{color:#67dbbc}#list:empty{display:none}section:has(#plot):has(select:empty){display:none}
 @media(max-width:760px){table:has(#list) thead{display:none}#list tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #304362}#list td{border:0;white-space:normal;overflow-wrap:anywhere}#list td:last-child{grid-column:1/-1}#list td:nth-child(3):before{content:"Latency · "}#list td:nth-child(4):before{content:"Checked · "}}
-#loginBox{max-width:465px;width:92%;margin:12vh auto}#warning,#saving{color:#ffabb1;margin:14px 0}#loginBox button{margin:4px 0}#loginBox input{font-size:16px} </style>
-<div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private demo workspace · Simulated readings only. Use a unique demo password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><label id="repeatBox" style="display:none">Confirm password<input id="repeatPass" type="password" autocomplete="new-password" disabled required></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form><button id="forgot" class="blue" style="background:none;border:none;padding-left:0">Forgot password?</button></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="security">Account recovery</button><button id="out">Sign out</button></nav></header>
-<main><aside><b>Interactive demo</b> Add a device, then use Disconnect and Reconnect to simulate a network failure. All readings are simulated. Your devices are saved to your account. Sign out on shared computers.</aside><div class="bar"><h1>My devices</h1><button class="primary" id="add">＋ Add device</button></div>
+#loginBox{max-width:465px;width:92%;margin:12vh auto}#warning,#saving{color:#ffabb1;margin:14px 0}#loginBox button{margin:4px 0}#loginBox input{font-size:16px} [hidden]{display:none!important}#real article,#real code,#real p{overflow-wrap:anywhere}#realEvents{max-height:360px;overflow:auto}#guide{margin-top:14px;padding:14px;background:#0c182a;border-radius:12px}#realEvents p{padding-bottom:10px;border-bottom:1px solid #26354b}</style>
+<div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private monitoring and simulation · Use a unique password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><label id="repeatBox" style="display:none">Confirm password<input id="repeatPass" type="password" autocomplete="new-password" disabled required></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form><button id="forgot" class="blue" style="background:none;border:none;padding-left:0">Forgot password?</button></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="security">Account recovery</button><button id="out">Sign out</button></nav></header>
+<main><div class="bar"><h1 id="modeTitle">Live monitoring</h1><button id="demoMode">Open simulator</button></div>
+<div id="real">
+<section><div class="bar"><h2>Linked devices</h2><button id="sound">Enable sound</button><button class="primary" id="linkAgent">＋ Link device</button></div>
+<p id="health" role="status">Loading…</p>
+<div id="guide" hidden><p>Run the monitor on a trusted computer on the same network as your device. Python 3 is required. Use only addresses you have permission to monitor.</p>
+<p><a download="NetworkPulse.py" id="agentFile">Download NetworkPulse.py</a></p>
+<p>Mac Terminal · <code>python3 ~/Downloads/NetworkPulse.py</code></p>
+<p>Enter the device IPv4 address and name in Terminal. Paste this private code when asked. It is hidden while you type, works once and expires in 10 minutes.</p>
+<input readonly aria-label="Private pairing code" id="linkCode"><p>Keep the monitor running. Repeat for each device. Unlink to revoke access.</p></div>
+<div id="realRows"></div><p>Two replies confirm Online. Three missed replies confirm Offline. Sleep or blocked ping can also cause missed replies. Monitor paused means reports stopped.</p></section>
+<section><h2>Connection history</h2><div id="realEvents"></div></section></div>
+<div id="simBox" hidden>
+<aside><b>Interactive demo</b> Add a device, then use Disconnect and Reconnect to simulate a network failure. All readings are simulated. Your devices are saved to your account. Sign out on shared computers.</aside><div class="bar"><h1>My devices</h1><button class="primary" id="add">＋ Add device</button></div>
 <div id="cards"></div>
 <section><div class="bar"><h2>Device simulator</h2></div><div class="scroll"><table><thead><tr><th>Device</th><th>Status</th><th>Response time</th><th>Last check</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div></section>
 <section><div class="bar"><h2>Response time</h2><select id="pick" aria-label="Chart device"></select></div>
 <small id="caption"></small><canvas id="plot" height="195" aria-label="Latest response times in milliseconds"></canvas><div id="metrics"></div>
 <p>Simulated uptime uses confirmed online and offline time. Three misses confirm a failure, two replies confirm recovery.</p></section>
 <section><div class="bar"><h2>Recent events</h2></div><div class="scroll events"><table><thead><tr><th>Local time</th><th>Device</th><th>IP address</th><th>Event</th></tr></thead><tbody id="events"></tbody></table></div></section>
-<footer>NetworkPulse · Simulation only · Devices are simulated while this page is open.</footer><p id="saving" role="status"></p></main></div>
+<footer>NetworkPulse · Simulation only · Devices are simulated while this page is open.</footer><p id="saving" role="status"></p></div></main></div>
 <dialog id="modal"><form id="form"><h2 id="title"></h2><div id="fields"></div><p id="error" role="alert"></p><div class="bar"><button type="button" id="cancel">Cancel</button><button class="primary" id="save">Save</button></div></form></dialog>
 <dialog id="recover" aria-labelledby="rt"><h2 id="rt"></h2><p id="hint"></p>
 <form id="rf">
@@ -129,14 +141,14 @@ let timer;
 async function boot(){
  const v=await api("me");account=v.name;data=v.data||empty();ready=true;
  data.config.interval=1;for(const d of Object.values(data.state))d.last=0;
- $("user").value="";$("pass").value="";$("loginBox").hidden=true;$("workspace").hidden=false;$("account").textContent="@"+account;tick();timer=setInterval(()=>{if(!document.hidden&&Object.keys(data.state).length)tick()},1000)
+ $("user").value="";$("pass").value="";$("loginBox").hidden=true;$("workspace").hidden=false;$("account").textContent="@"+account;startLive()
 }
 $("switch").onclick=()=>{register=!register;$("repeatBox").style.display=register?"block":"none";$("repeatPass").disabled=!register;$("repeatPass").value="";$("forgot").hidden=register;$("warning").textContent="";$("enter").textContent=$("authTitle").textContent=register?"Create account":"Sign in";$("switch").textContent=register?"Back to sign in":"Create account";$("pass").autocomplete=register?"new-password":"current-password"};
 $("auth").onsubmit=async e=>{e.preventDefault();$("enter").disabled=true;try{if(register&&$("repeatPass").value!==$("pass").value)throw Error("Passwords do not match.");await api(register?"register":"login",{name:$("user").value,password:$("pass").value});await boot();$("repeatPass").value="";if(register)recovery("backup")}catch(err){$("warning").textContent=err.message}finally{$("enter").disabled=false}};
 $("out").onclick=async()=>{clearInterval(timer);await queue;try{await api("logout");location.replace("/")}catch{$("saving").textContent="Sign out failed. Retry."}};
 window.onresize=()=>{if(ready)draw()};
 window.onpageshow=e=>{if(e.persisted)location.reload()};
-document.addEventListener("visibilitychange",async()=>{if(document.hidden&&ready){persist();return}if(!document.hidden&&ready){tick();try{if((await api("me")).name!==account)location.reload()}catch{location.reload()}}});
+document.addEventListener("visibilitychange",async()=>{if(liveMode){readLive();return}if(document.hidden&&ready){persist();return}if(!document.hidden&&ready){tick();try{if((await api("me")).name!==account)location.reload()}catch{location.reload()}}});
 let mode,mail=false;
 api("options").then(v=>{mail=v.mail}).catch(()=>{});
 function recovery(m){
@@ -176,5 +188,64 @@ $("rf").onsubmit=async e=>{
  }catch(err){$("rm").textContent=err.message}finally{$("go").disabled=$("other").disabled=$("closeR").disabled=false}
 };
 $("recover").oncancel=e=>{if($("go").disabled)e.preventDefault()};
+let liveMode=true,reading=false,lastEvent=null,audioCtx,liveTimer,linkedCount=0;
+$("agentFile").href=URL.createObjectURL(new Blob(["\"\"\"NetworkPulse local monitor. Run with Python 3 on a trusted computer.\"\"\"\nimport getpass, ipaddress, json, platform, re, subprocess, time, urllib.request, urllib.error\n\nHOST = \"https://mohmdalbahri.pythonanywhere.com\"\ndef send(path, data):\n    req = urllib.request.Request(HOST + \"/\" + path, json.dumps(data).encode(),\n        {\"Content-Type\": \"application/json\", \"Origin\": HOST})\n    with urllib.request.urlopen(req,timeout=8) as res:\n        return json.load(res)\n\ndef local(ip):\n    a=ipaddress.IPv4Address(ip)\n    if a.is_multicast or a.is_unspecified or a.is_reserved or a.is_loopback or str(a).endswith(\".255\"):\n        return False\n    if platform.system()==\"Darwin\":\n        r=subprocess.run([\"/sbin/route\",\"-n\",\"get\",ip],capture_output=True,text=True,timeout=3)\n        return r.returncode==0 and re.search(r\"interface:\\s+en\\d+\",r.stdout) and \"GATEWAY\" not in r.stdout\n    return any(a in ipaddress.ip_network(net) for net in (\"10.0.0.0/8\",\"172.16.0.0/12\",\"192.168.0.0/16\"))\n\ndef check(ip):\n    if not local(ip): raise ValueError(\"Use an authorized local device on this network.\")\n    opts={\"Windows\":[\"-n\",\"1\",\"-w\",\"1200\"],\"Darwin\":[\"-c\",\"1\",\"-W\",\"1200\"]}.get(platform.system(),[\"-c\",\"1\",\"-W\",\"2\"])\n    start=time.monotonic()\n    p=subprocess.run([\"ping\",*opts,ip],capture_output=True,timeout=5)\n    output=p.stdout.decode(errors=\"ignore\")\n    if p.returncode or \"ttl=\" not in output.lower():return None\n    match=re.search(r\"time[=<]\\s*([0-9.]+)\",output)\n    return round(float(match[1]) if match else (time.monotonic()-start)*1000,2)\n\ndef run():\n    print(\"Only monitor your own authorized device. Its name, IP, ping results and times go to your NetworkPulse account. Ctrl+C stops.\")\n    ip=str(ipaddress.IPv4Address(input(\"Device IPv4 address: \").strip()))\n    if not local(ip):raise ValueError(\"This address is not on a supported local network.\")\n    label=input(\"Device name: \").strip()\n    if not 1<=len(label)<=48:raise ValueError(\"Enter a name (1\u201348 characters).\")\n    key=getpass.getpass(\"Private pairing code: \").strip()\n    token=send(\"pair\",dict(key=key,ip=ip,label=label))[\"token\"]\n    while True:\n        try:\n            ms=check(ip)\n            result=send(\"report\",dict(token=token,ms=ms))\n            print(time.strftime(\"%H:%M:%S\"),label,result[\"status\"],ms if ms is not None else \"No reply\")\n        except urllib.error.HTTPError as e:\n            if e.code in (400,401,403,404):raise\n            print(\"Server unavailable. Retrying.\")\n        except (OSError,subprocess.TimeoutExpired):\n            print(\"Check or upload failed. Retrying.\")\n        time.sleep(3)\n\nif __name__==\"__main__\":\n    try:run()\n    except KeyboardInterrupt:print(\"Stopped.\")\n    except urllib.error.HTTPError as e:print(\"Pairing expired, device already linked, or access revoked.\",e.code)\n    except (ValueError,OSError,subprocess.TimeoutExpired) as e:print(e)\n"],{type:"text/plain"}));
+$("linkCode").onclick=()=> $("linkCode").select();
+$("linkAgent").onclick=async()=>{
+ if(!$("guide").hidden){hidePair();return}
+ $("linkAgent").disabled=true;
+ try{const v=await api("link");$("linkCode").value=v.key;$("guide").hidden=false;$("linkAgent").textContent="Close instructions";clearTimeout(liveTimer);liveTimer=setTimeout(hidePair,600000)}
+ catch{$("health").textContent="Could not start pairing. Try again."}finally{$("linkAgent").disabled=false}
+};
+function hidePair(){$("guide").hidden=true;$("linkCode").value="";$("linkAgent").textContent="＋ Link device"}
+function tone(up){
+ if(!audioCtx)return;
+ const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+ osc.frequency.value=up?820:330;g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,t+.55);
+ osc.connect(g);g.connect(audioCtx.destination);osc.start();osc.stop(t+.56)
+}
+$("sound").onclick=async()=>{
+ if(audioCtx){await audioCtx.close();audioCtx=null;$("sound").textContent="Enable sound";return}
+ audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();tone(true);$("sound").textContent="Mute sound"
+};
+async function readLive(){
+ if(reading||!ready||!liveMode||document.hidden)return;
+ reading=true;
+ try{
+ const v=await api("live");if(!liveMode)return;
+ $("sync").textContent="● Live · "+clock(v.now);$("sync").className="ok";
+ if(v.rows.length>linkedCount)hidePair();linkedCount=v.rows.length;
+ $("health").textContent=linkedCount?linkedCount+" linked · Refreshes every 4 seconds":"No linked devices. Choose Link device to start. Your simulated devices are in Open simulator.";
+ $("realRows").replaceChildren();
+ for(const [name,ip,last,state,ms,since] of v.rows){
+ const paused=!last||v.now-last>25,status=paused?(last?"Monitor paused":"Waiting for monitor"):state;
+ const card=el("article","");card.style.marginTop="12px";
+ const bar=el("div","","bar"),btn=el("button","Unlink","danger");
+ btn.onclick=async()=>{if(confirm("Stop accepting reports from "+name+"?")){try{await api("unlink",{ip});await readLive()}catch{$("health").textContent="Unable to unlink."}}};
+ bar.append(el("h2",name),el("span",status,paused?"Checking":state),btn);
+ card.append(bar,el("p",ip+" · "+(last?"Last report "+new Date(last*1000).toLocaleString():"No reports yet")+(paused?"":ms===null?" · No reply":" · "+ms+" ms")+(!paused&&state==="Offline"?" · Down "+dur(v.now-since):"")));
+ $("realRows").append(card)
+ }
+ if(v.events.length){
+ const [id,,,,state,down]=v.events[0];if(lastEvent!==null&&id>lastEvent&&(state==="Offline"||down!=null))tone(state==="Online");lastEvent=id
+ }else lastEvent=0;
+ $("realEvents").replaceChildren();
+ for(const [,name,ip,t,state,down] of v.events){
+ const p=el("p",new Date(t*1000).toLocaleString()+" · "+name+" ("+ip+") · ");
+ p.append(el("span",down!=null?"Restored after "+dur(down):state,state));$("realEvents").append(p)}
+ if(!v.events.length)$("realEvents").textContent="No connection changes yet."
+ }catch{if(liveMode){$("health").textContent="Unable to refresh. Retrying…";$("realRows").replaceChildren();$("sync").textContent="Connection lost";$("sync").className="bad"}}
+ finally{reading=false}
+}
+function startLive(){
+ clearInterval(timer);liveMode=true;$("prefs").hidden=true;$("real").hidden=false;$("simBox").hidden=true;$("demoMode").textContent="Open simulator";$("modeTitle").textContent="Live monitoring";$("sync").textContent="Connecting…";readLive();timer=setInterval(readLive,4000)
+}
+$("demoMode").onclick=()=>{
+ if(!liveMode){persist();startLive();return}
+ clearInterval(timer);hidePair();liveMode=false;$("prefs").hidden=false;$("real").hidden=true;$("simBox").hidden=false;$("demoMode").textContent="Back to live";$("modeTitle").textContent="Simulator";
+ for(const d of Object.values(data.state))d.last=0;
+ tick();timer=setInterval(()=>{if(!document.hidden&&Object.keys(data.state).length)tick()},1000)
+};
+
 boot().catch(e=>{if(e.message!=="Sign in again.")$("warning").textContent="Unable to connect. Please retry."});
 </script></html>
