@@ -2,19 +2,189 @@
 
 aside{border-left:3px solid #51d0ff;background:#102641;padding:16px 20px;margin-bottom:24px;line-height:1.6;color:#c4ddf4;border-radius:8px}aside b{font-size:16px;color:#62d4ff;margin:0 0 3px}td:last-child{white-space:normal}td button{margin-block:3px}#sync{color:#67dbbc}#list:empty{display:none}section:has(#plot):has(select:empty){display:none}
 @media(max-width:760px){table:has(#list) thead{display:none}#list tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid #304362}#list td{border:0;white-space:normal;overflow-wrap:anywhere}#list td:last-child{grid-column:1/-1}#list td:nth-child(3):before{content:"Latency · "}#list td:nth-child(4):before{content:"Checked · "}}
-#loginBox{max-width:465px;width:92%;margin:12vh auto}#warning,#saving{color:#ffabb1;margin:14px 0}#loginBox button{margin:4px 0}#loginBox input{font-size:16px} [hidden]{display:none!important}#real article,#real code,#real p{overflow-wrap:anywhere}#realEvents{max-height:360px;overflow:auto}#guide{margin-top:14px;padding:14px;background:#0c182a;border-radius:12px}#realEvents p{padding-bottom:10px;border-bottom:1px solid #26354b}</style>
+#loginBox{max-width:465px;width:92%;margin:12vh auto}#warning,#saving{color:#ffabb1;margin:14px 0}#loginBox button{margin:4px 0}#loginBox input{font-size:16px} [hidden]{display:none!important}#real article,#real code,#real p{overflow-wrap:anywhere}#realEvents{max-height:360px;overflow:auto}#guide{margin-top:14px;padding:14px;background:#0c182a;border-radius:12px}#realEvents p{padding-bottom:10px;border-bottom:1px solid #26354b}/* Device Rows */
+.device-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: center;
+    padding: 18px 10px;
+    border-bottom: 1px solid #2b3649;
+    font-size: 16px;
+    gap: 15px;
+}
+
+.device-row:last-child {
+    border-bottom: none;
+}
+
+.device-row:hover {
+    background-color: #1e293b;
+    border-radius: 10px;
+}
+
+/* Device Status */
+.online {
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.offline {
+    color: #ef4444;
+    font-weight: bold;
+}
+
+.checking {
+    color: #f59e0b;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .device-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}.actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.edit-btn {
+    background: #172e50;
+    color: #60a5fa;
+    border: 1px solid #2563eb;
+    padding: 8px 16px;
+}
+
+.edit-btn:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.delete-btn {
+    background: #3a1722;
+    color: #f87171;
+    border: 1px solid #dc2626;
+    padding: 8px 16px;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+    color: white;
+}
+
+@media (max-width: 800px) {
+    .device-row {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        justify-content: flex-start;
+    }
+}.event-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+    align-items: center;
+    padding: 18px 12px;
+    border-bottom: 1px solid #2b3649;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+.event-row:last-child {
+    border-bottom: none;
+}
+
+.event-row:hover {
+    background: #1e293b;
+    border-radius: 10px;
+}
+
+.event-time {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.event-online {
+    color: #4ade80;
+    background: #103326;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    width: fit-content;
+}
+
+.event-offline {
+    color: #f87171;
+    background: #3a1722;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    width: fit-content;
+}
+
+@media (max-width: 800px) {
+    .event-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+/* Live response time */
+.device-head, .device-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(125px, 1.2fr) 1fr 1.1fr 150px;
+    gap: 15px;
+    overflow-wrap: anywhere;
+}
+.device-head {
+    padding: 0 10px 14px;
+    border-bottom: 1px solid #334155;
+    color: #a7b7cc;
+    font-size: 14px;
+    font-weight: bold;
+}
+.device-head span:last-child { text-align: right; }
+.latency { font-variant-numeric: tabular-nums; font-weight: bold; }
+.latency.fast { color: #4ade80; }
+.latency.medium { color: #fbbf24; }
+.latency.slow { color: #f87171; }
+.latency.missing { color: #94a3b8; }
+@media (max-width: 900px) {
+    .device-head { display: none; }
+    .device-row { grid-template-columns: 1fr; gap: 9px; }
+    .latency::before { content: "Response Time: "; color: #a7b7cc; font-weight: normal; }
+    .actions { justify-content: flex-start; flex-wrap: wrap; }
+}
+
+body:has(#real:not([hidden])){background:#0b1120;color:white;font:16px Arial,sans-serif}
+main:has(#real:not([hidden])){width:90%;max-width:1400px;padding:40px 0}
+#real h2,#modeTitle{font:700 22px Arial,sans-serif}
+#realRows,#realEvents{background:#151e30;border:1px solid #263348;border-radius:16px;padding:25px;min-height:150px;margin:20px 0 35px;overflow-wrap:anywhere}
+#realEvents{max-height:400px;overflow-y:auto}
+#real button{font:bold 14px Arial,sans-serif;border-radius:10px}
+#real .primary{padding:12px 20px;background:#38bdf8;color:#0b1120}
+#overview{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:20px 0 40px}
+#overview article{background:#151e30;border:1px solid #263348;border-radius:16px;padding:25px}
+#overview small{font:bold 15px Arial;color:#94a3b8}
+#overview b{font:bold 36px Arial;margin-top:15px}
+#overview .Online{color:#22c55e}#overview .Offline{color:#ef4444}#overview .Checking{color:#f59e0b}
+#real .actions{gap:10px}#real .actions button{white-space:nowrap}
+#health{margin:12px 0}#real .event-row{font-size:16px}
+@media(max-width:900px){#overview{grid-template-columns:1fr 1fr;gap:10px}#overview article{padding:15px}#realRows,#realEvents{padding:12px}.device-row,.event-row{grid-template-columns:minmax(0,1fr) auto;font-size:14px;gap:10px}.device-row .actions,.event-time{grid-column:1/-1}.event-row span:last-child{grid-column:1/-1}.latency:before{content:none}}
+</style>
 <div id="loginBox"><strong>NetworkPulse</strong><section><h1 id="authTitle">Sign in</h1><p>Private demo workspace · Use a unique password.</p><form id="auth"><label>Username<input id="user" required pattern="[a-zA-Z0-9_]{3,32}" placeholder="3–32 letters, digits or underscores" title="Use 3–32 English letters, digits or underscores, without spaces" autocomplete="username"></label><label>Password<input id="pass" type="password" minlength="10" maxlength="128" required placeholder="At least 10 characters" autocomplete="current-password"></label><label id="repeatBox" style="display:none">Confirm password<input id="repeatPass" type="password" autocomplete="new-password" disabled required></label><p role="alert" id="warning"></p><button class="primary" id="enter">Sign in</button> <button type="button" id="switch">Create account</button></form><button id="forgot" class="blue" style="background:none;border:none;padding-left:0">Forgot password?</button></section></div><div id="workspace" hidden><header><nav><strong><svg viewBox="0 0 40 32" width="38" aria-hidden="true"><path d="M1 17h9l5-12 8 23 5-11h11" stroke="currentColor" stroke-width="3" fill="none"/></svg>NetworkPulse</strong><span id="sync">Demo</span><button id="prefs">Reset demo</button><span id="account"></span><button id="security">Account recovery</button><button id="out">Sign out</button></nav></header>
 <main><div class="bar"><h1 id="modeTitle">Live monitoring</h1><button id="demoMode">Open simulator</button></div>
 <div id="real">
-<section><div class="bar"><h2>Linked devices</h2><button id="sound">Enable sound</button><button class="primary" id="linkAgent">＋ Link device</button></div>
+<div id="overview"></div><div class="bar"><h2>Monitored Devices</h2><div class="bar"><button id="sound">Enable sound</button><button class="primary" id="linkAgent">+ Add Device</button></div></div>
 <p id="health" role="status">Loading…</p>
 <div id="guide" hidden><p>Run the monitor on a trusted computer on the same network as your device. Python 3 is required. Use only addresses you have permission to monitor.</p>
 <p><a download="NetworkPulse.py" id="agentFile">Download NetworkPulse.py</a></p>
 <p>Mac Terminal · <code>python3 ~/Downloads/NetworkPulse.py</code></p>
 <p>Enter the device IPv4 address and name in Terminal. Paste this private code when asked. It is hidden while you type, works once and expires in 10 minutes.</p>
 <input readonly aria-label="Private pairing code" id="linkCode"><p>Keep the monitor running. Repeat for each device. Unlink to revoke access.</p></div>
-<div id="realRows"></div><p>Two replies confirm Online. Three missed replies confirm Offline. Sleep or blocked ping can also cause missed replies. Monitor paused means reports stopped.</p></section>
-<section><h2>Connection history</h2><div id="realEvents"></div></section></div>
+<div id="realRows"></div><h2>Recent Events</h2><div id="realEvents"></div><p>Two replies confirm Online. Three missed replies confirm Offline. Sleep or blocked ping can cause missed replies. Monitor paused means reports stopped.</p></div>
 <div id="simBox" hidden>
 <aside><b>Interactive demo</b> Add a device, then use Disconnect and Reconnect to simulate a network failure. All readings are simulated. Your devices are saved to your account. Sign out on shared computers.</aside><div class="bar"><h1>My devices</h1><button class="primary" id="add">＋ Add device</button></div>
 <div id="cards"></div>
@@ -200,7 +370,7 @@ $("linkAgent").onclick=async()=>{
  try{const v=await api("link");$("linkCode").value=v.key;$("guide").hidden=false;$("linkAgent").textContent="Close instructions";clearTimeout(liveTimer);liveTimer=setTimeout(hidePair,600000)}
  catch{$("health").textContent="Could not start pairing. Try again."}finally{$("linkAgent").disabled=false}
 };
-function hidePair(){$("guide").hidden=true;$("linkCode").value="";$("linkAgent").textContent="＋ Link device"}
+function hidePair(){$("guide").hidden=true;$("linkCode").value="";$("linkAgent").textContent="+ Add Device"}
 function tone(up){
  if(!audioCtx)return;
  const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
@@ -218,30 +388,43 @@ async function readLive(){
  const v=await api("live");if(!liveMode)return;
  $("sync").textContent="● Live · "+clock(v.now);$("sync").className="ok";
  if(v.rows.length>linkedCount)hidePair();linkedCount=v.rows.length;
- $("health").textContent=linkedCount?linkedCount+" linked · Refreshes every 4 seconds":"No linked devices. Choose Link device to start. Your simulated devices are in Open simulator.";
+ $("health").textContent=linkedCount?linkedCount+" linked · Refreshes every 4 seconds":"No linked devices. Choose Add Device to start. Your simulated devices are in Open simulator.";
+ const counts={Online:0,Offline:0,Checking:0};
  $("realRows").replaceChildren();
+ if(!linkedCount)$("realRows").append(el("p","No linked devices yet."));
+ else{
+ const head=el("div","","device-head");
+ for(const label of ["Device","IP Address","Status","Response Time","Actions"])head.append(el("span",label));
+ $("realRows").append(head)}
  for(const [name,ip,last,state,ms,since] of v.rows){
- const paused=!last||v.now-last>25,status=paused?(last?"Monitor paused":"Waiting for monitor"):state;
- const card=el("article","");card.style.marginTop="12px";
- const bar=el("div","","bar"),btn=el("button","Unlink","danger");
- btn.onclick=async()=>{if(confirm("Stop accepting reports from "+name+"?")){try{await api("unlink",{ip});await readLive()}catch{$("health").textContent="Unable to unlink."}}};
- bar.append(el("h2",name),el("span",status,paused?"Checking":state),btn);
- card.append(bar,el("p",ip+" · "+(last?"Last report "+new Date(last*1000).toLocaleString():"No reports yet")+(paused?"":ms===null?" · No reply":" · "+ms+" ms")+(!paused&&state==="Offline"?" · Down "+dur(v.now-since):"")));
+ const paused=!last||v.now-last>25,status=paused?(last?"Monitor paused":"Checking"):state;
+ counts[paused?"Checking":state]++;
+ const card=el("div","","device-row"),actions=el("div","","actions"),edit=el("button","Edit","edit-btn"),del=el("button","Delete","delete-btn");
+ const label=data.liveNames?.[ip]||name;
+ edit.onclick=()=>{const val=prompt("Device display name",label)?.trim();if(!val)return;if(val.length>48)return alert("Use up to 48 characters.");data.liveNames??={};data.liveNames[ip]=val;persist();readLive()};
+ del.onclick=async()=>{if(confirm("Remove "+label+" and stop its reports?")){try{await api("unlink",{ip});if(data.liveNames){delete data.liveNames[ip];persist()}await readLive()}catch{$("health").textContent="Unable to remove device."}}};
+ actions.append(edit,del);
+ const missing=paused||ms==null;
+ card.append(el("span",label),el("span",ip),el("span",status,paused?"checking":state.toLowerCase()),el("span",missing?"—":ms.toFixed(2)+" ms","latency "+(missing?"missing":ms<50?"fast":ms<=150?"medium":"slow")),actions);
  $("realRows").append(card)
  }
+ stats("overview",[["Total Devices",linkedCount,"blue"],...Object.entries(counts).map(([k,n])=>[k,n,k])]);
  if(v.events.length){
  const [id,,,,state,down]=v.events[0];if(lastEvent!==null&&id>lastEvent&&(state==="Offline"||down!=null))tone(state==="Online");lastEvent=id
  }else lastEvent=0;
  $("realEvents").replaceChildren();
  for(const [,name,ip,t,state,down] of v.events){
- const p=el("p",new Date(t*1000).toLocaleString()+" · "+name+" ("+ip+") · ");
- p.append(el("span",down!=null?"Restored after "+dur(down):state,state));$("realEvents").append(p)}
+ const p=el("div","","event-row"),dt=new Date(t*1000);
+ const time=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,19).replace("T"," ");
+ const badge=el("span",down!=null?"Connection Restored":"Device "+state,"event-"+state.toLowerCase());
+ if(down!=null)badge.title="Downtime: "+dur(down);
+ p.append(el("span",time,"event-time"),el("span",data.liveNames?.[ip]||name),el("span",ip),badge);$("realEvents").append(p)}
  if(!v.events.length)$("realEvents").textContent="No connection changes yet."
- }catch{if(liveMode){$("health").textContent="Unable to refresh. Retrying…";$("realRows").replaceChildren();$("sync").textContent="Connection lost";$("sync").className="bad"}}
+ }catch{if(liveMode){$("health").textContent="Unable to refresh. Retrying…";$("realRows").replaceChildren();$("overview").replaceChildren();$("sync").textContent="Connection lost";$("sync").className="bad"}}
  finally{reading=false}
 }
 function startLive(){
- clearInterval(timer);liveMode=true;$("prefs").hidden=true;$("real").hidden=false;$("simBox").hidden=true;$("demoMode").textContent="Open simulator";$("modeTitle").textContent="Live monitoring";$("sync").textContent="Connecting…";readLive();timer=setInterval(readLive,4000)
+ clearInterval(timer);liveMode=true;$("prefs").hidden=true;$("real").hidden=false;$("simBox").hidden=true;$("demoMode").textContent="Open simulator";$("modeTitle").textContent="Dashboard Overview";$("sync").textContent="Connecting…";readLive();timer=setInterval(readLive,4000)
 }
 $("demoMode").onclick=()=>{
  if(!allowedLive)return;if(!liveMode){persist();startLive();return}
